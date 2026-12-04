@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>db-dust-delete</title>
+  <style>
+/* Motion Studies design tokens.
+   Single source of truth for color, type, radius and motion.
+   Edit here (or in Claude Design) and every component follows. */
+:root{
+  /* ---------- color ---------- */
+  --stage:#000;                         /* page background */
+  --card:#171717;                       /* component stage card (= white 9% on black) */
+  --surface:#262626;                    /* component .ms-body */
+  --fill-1:rgba(255,255,255,.05);       /* tiles, fields */
+  --fill-2:rgba(255,255,255,.09);       /* chips, badges */
+  --fill-3:rgba(255,255,255,.14);       /* tracks, avatars, bars */
+  --line:rgba(255,255,255,.12);
+  --text:#fff;
+  --text-2:rgba(255,255,255,.78);
+  --muted:#9a9a9a;
+  --muted-2:#828282;
+  --chip-text:#b4b4b4;
+  --white:#fff;
+  --black:#000;
+  --green:#34d17a;
+  --green-text:#3ce085;
+  --orange:#ff9f0a;
+  --orange-text:#ff9f0a;                /* orange used as text: darker in light */
+  --red:#ff5a5f;
+  --yellow:#ffd23f;
+  --blue:#3ec9ff;
+  --purple:#c69bff;
+  --pink:#ff6ad5;
+  --heart:#ff4d6d;                      /* like, favourite */
+  --green-soft:rgba(52,209,122,.14);    /* tinted chip behind green text */
+  --on-green:#04140a;                   /* text and checks on --green, same in both themes */
+  --object:#2c2c2c;                     /* a free-standing grey object with no card under it: island, goo bubbles */
+  --inverse:#fff;                       /* primary pills, thumbs, drops */
+  --on-inverse:#000;                    /* content on top of --inverse */
+  --rim:transparent;          /* no strokes anywhere (Noah, 9 Nov 2026) */ /* 1px inner edge on surfaces */
+  --focus-rim:transparent;
+  --glow:rgba(255,255,255,.16);         /* cursor light on tiles */
+  --sh:0;                               /* drop shadow strength multiplier; 0 = no shadows anywhere (Noah, 9 Nov 2026) */
+  color-scheme:dark;
+
+  /* ---------- type ---------- */
+  --font:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --fs-2xs:11px;
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-base:15px;
+  --fs-lg:16px;
+  --fs-xl:17px;
+  --fw-regular:400;
+  --fw-medium:500;
+  --fw-bold:600;
+
+  /* ---------- radius ---------- */
+  --r-card:28px;
+  --r-tile:14px;
+  --r-bar:5px;
+  --r-pill:999px;
+  /* inner radius = outer radius - the padding between them. Usual steps: */
+  --r-xs:6px;                           /* keys, tiny chips */
+  --r-row:12px;                         /* rows, icon buttons, highlights inside a panel */
+  --r-panel:18px;                       /* bars, menus, small panels */
+  --r-sheet:24px;                       /* large panels */
+
+  /* ---------- motion: springs are "stiffness damping" ---------- */
+  /* Shared presets. A new component starts from these and only adds its own token when it truly needs a different feel. */
+  --spring-follow:900 50;      /* something held by the pointer: no overshoot, no lag */
+  --spring-settle:280 22;      /* letting go, landing on a value: one small overshoot */
+  --spring-soft:260 24;        /* large moves: panels, sheets, the whole component shifting */
+  --spring-lead:620 36;        /* stretchy highlight: the edge facing the move */
+  --spring-trail:190 19;       /* stretchy highlight: the edge that lags, this makes the stretch */
+  --spring-pop:520 16;         /* icon or number pop on select */
+  --spring-fade:420 32;        /* opacity and small slides */
+  --stagger:45;                /* ms between items entering one after another */
+  /* Rubber Dock */
+  --dock-lead:640 38;          /* edge of the pill that leads the move */
+  --dock-trail:150 16;         /* edge that lags behind: lower = more stretch */
+  --dock-drag-lead:1100 56;
+  --dock-drag-trail:320 26;
+  --dock-open-w:340 21;        /* dock -> card, width */
+  --dock-open-h:230 21;        /* dock -> card, height */
+  --dock-close:420 30;
+  --dock-pop:520 16;           /* icon pop on select */
+  --dock-expanded-w:340;       /* px */
+
+  /* Goo Menu */
+  --goo-out:230 15;            /* bubbles flying out */
+  --goo-in:520 34;             /* bubbles returning */
+  --goo-release:300 12;        /* snap back after a drag */
+  --goo-toast:260 17;          /* + morphing into the toast pill */
+  --goo-radius:112;            /* px, distance of bubbles from + */
+  --goo-stagger:45;            /* ms between bubbles */
+  --goo-toast-ms:2600;         /* how long the toast stays */
+  --goo-blur:10;               /* goo strength: higher = bubbles fuse from further away */
+
+  /* Morph Island */
+  --island-w:380 24;           /* width morph */
+  --island-h:300 22;           /* height morph, a bit softer so it lands after the width */
+  --island-radius:32;          /* px, max corner radius when tall */
+  --island-cycle-ms:2800;      /* autoplay step until the viewer interacts */
+
+  /* Hold Button */
+  --hold-ms:1200;              /* how long to hold */
+  --hold-release:260 14;       /* fill springing back when let go early */
+  --hold-morph:320 20;         /* pill <-> circle */
+  --hold-done-ms:1700;         /* how long the done state stays */
+
+  /* Jelly Slider */
+  --slider-follow:900 50;      /* thumb following the pointer */
+  --slider-bubble:420 22;      /* value bubble rising out of the thumb */
+  --slider-release:300 14;     /* snap back after over-drag */
+  --slider-blur:8;             /* goo strength between thumb and bubble */
+
+  /* Swipe Deck */
+  --deck-drag:900 50;          /* top card following the pointer */
+  --deck-return:280 16;        /* snapping back when not thrown far enough */
+  --deck-threshold:110;        /* px of drag that counts as a decision */
+
+  /* Springy Input */
+  --input-caret:700 32;        /* caret travel; it stretches with speed */
+  --input-morph:300 20;        /* field <-> success pill */
+
+  /* Pull to Refresh */
+  --pull-threshold:88;         /* px of pull that triggers a refresh */
+  --pull-return:260 18;        /* list springing back */
+  --pull-hold-ms:1300;         /* how long the spinner runs */
+
+  /* Magnetic Tiles */
+  --tile-pull:12;              /* px a tile moves toward the cursor */
+  --tile-tilt:12;              /* deg of 3D tilt */
+  --tile-open:300 24;          /* tile -> card morph */
+
+  /* Glass Lens */
+  --lens-follow:180 17;        /* lens chasing the cursor, a little lazy like a drop of water */
+  --lens-zoom:1.7;             /* magnification at rest */
+  --lens-zoom-press:2.4;       /* magnification while pressed */
+  --lens-size:150;             /* px */
+
+  /* Morph Select */
+  --select-open:360 24;        /* trigger <-> menu */
+  --select-hl:620 34;          /* highlight pill edges (leading edge) */
+  --select-reorder:260 21;     /* rows sliding to their new place */
+
+  /* Parallax Ticket */
+  --ticket-tilt:14;            /* deg */
+  --ticket-depth:12;           /* px of parallax for the front layer */
+  --ticket-flip:170 15;        /* flip spring, a little overshoot */
+
+  /* Wheel Picker */
+  --wheel-snap:240 24;         /* settling on the nearest value */
+  --wheel-decay:5;             /* momentum decay per second: lower = spins longer */
+
+  /* Trends */
+  --trend-menu:330 25;         /* "..." button growing into the menu */
+  --trend-fly:260 20;          /* the three dots flying into the menu icons */
+  --trend-row:300 28;          /* row height: dismiss, undo, show more */
+  --trend-live-ms:2200;        /* how often a post count rolls */
+  --trend-tick-ms:1100;        /* how often the charts get a new point */
+  --trend-expand:280 24;       /* row opening into the big chart */
+  --trend-rank:260 22;         /* rows swapping places when the ranking changes */
+
+  /* Side Nav */
+  --nav-lead:560 34;           /* hover pill: edge moving toward the new item */
+  --nav-trail:220 21;          /* hover pill: edge catching up, this makes it stretch */
+
+  /* Rolling Counter */
+  --count-roll:320 24;         /* each digit column rolling to its value: lower damping = more bounce */
+  --count-width:380 22;        /* columns growing in and folding away, this stretches the pill */
+  --count-press:600 18;        /* button squash, number pop and lean */
+  --count-stagger:45;          /* ms each higher column waits, so a carry ripples left */
+  --count-blur:1;              /* motion blur strength, 0 = off */
+  --count-decay:3.5;           /* fling decay per second: lower = coasts longer */
+  --count-snap:260 24;         /* ruler settling on the nearest tick */
+  --count-gap:14;              /* ruler: px between ticks */
+  --count-fisheye:60;          /* ruler: how much ticks swell near the marker, 0..100 */
+  --count-flip:140;            /* split flap: ms per fold */
+}
+
+/* ---------- light mode ---------- */
+:root([data-theme="light"]){
+  --stage:#fff;
+  --card:#f7f7f6;
+  --surface:#fff;
+  --fill-1:rgba(23,24,26,.04);
+  --fill-2:rgba(23,24,26,.07);
+  --fill-3:rgba(23,24,26,.12);
+  --line:rgba(23,24,26,.16);
+  --text:#17181a;
+  --text-2:#3c3b37;
+  --muted:#6f6e68;
+  --muted-2:#85847e;
+  --chip-text:#5c5b56;
+  --green-text:#15803d;
+  --orange-text:#c2660a;
+  --object:#e6e5e2;
+  --inverse:#0e0f11;
+  --on-inverse:#f4f3f1;
+  --rim:transparent;
+  --focus-rim:transparent;
+  --glow:rgba(23,24,26,.06);
+  --sh:0;
+  color-scheme:light;
+}
+
+/* ---------- both themes at once ----------
+   For a component that shows the dark and the light look side by side (Pull cord:
+   the light floods out of the bulb). Same values as the two blocks above, colour only. */
+.theme-dark{
+  --card:#171717;--surface:#262626;--object:#2c2c2c;
+  --fill-1:rgba(255,255,255,.05);--fill-2:rgba(255,255,255,.09);--fill-3:rgba(255,255,255,.14);
+  --text:#fff;--text-2:rgba(255,255,255,.78);--muted:#9a9a9a;--muted-2:#828282;
+  --inverse:#fff;--on-inverse:#000;color-scheme:dark;
+}
+.theme-light{
+  --card:#f7f7f6;--surface:#fff;--object:#e6e5e2;
+  --fill-1:rgba(23,24,26,.04);--fill-2:rgba(23,24,26,.07);--fill-3:rgba(23,24,26,.12);
+  --text:#17181a;--text-2:#3c3b37;--muted:#6f6e68;--muted-2:#85847e;
+  --inverse:#0e0f11;--on-inverse:#f4f3f1;color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+.ms-body{
+  background:var(--card);color:var(--text);overflow:hidden;
+  font-family:var(--font);-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+}
+.badge{
+  position:absolute;left:14px;top:14px;z-index:3;
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text);
+  background:var(--fill-2);border-radius:var(--r-pill);padding:4px 10px;
+}
+
+/* Avatars and card art: grainy mesh, mixed (Noah, 12 Nov 2026).
+   Three soft spots of colour melt over a main colour, under a fine grain.
+   Each family is turned a different way (--p1..3), so the light spot and the deep spot
+   never sit in the same corner twice and a row of them does not read as one recipe. */
+[data-av]{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(70% 70% at var(--p1),var(--av-l) 0,transparent 70%),radial-gradient(60% 60% at var(--p2),var(--av-p) 0,transparent 70%),radial-gradient(75% 75% at var(--p3),var(--av-b) 0,transparent 72%),var(--av-a)!important;background-blend-mode:overlay,normal,normal,normal,normal!important}
+[data-av="1"]{--av-l:#ff8fd0;--av-a:#ff3fa6;--av-b:#6a35ff;--av-p:#ffd3ec;--p1:12.0% 10.0%;--p2:92.0% 8.0%;--p3:88.0% 96.0%}
+[data-av="2"]{--av-l:#7fe3ff;--av-a:#2b8cff;--av-b:#5a35ff;--av-p:#cdf3ff;--p1:102.9% 65.6%;--p2:34.6% 107.4%;--p3:-5.9% 29.2%}
+[data-av="3"]{--av-l:#d6ff5a;--av-a:#22d39a;--av-b:#0a8a8f;--av-p:#efffb0;--p1:65.6% -2.9%;--p2:107.4% 65.4%;--p3:29.2% 105.9%}
+[data-av="4"]{--av-l:#ffb866;--av-a:#ff4a5e;--av-b:#c31f86;--av-p:#ffe0b8;--p1:34.4% 102.9%;--p2:-7.4% 34.6%;--p3:70.8% -5.9%}
+[data-av="5"]{--av-l:#fff27a;--av-a:#ffa51f;--av-b:#ff4a2e;--av-p:#fff3bf;--p1:-3.6% 62.9%;--p2:34.6% -7.4%;--p3:108.8% 40.1%}
+[data-av="6"]{--av-l:#7dffea;--av-a:#1fa8ff;--av-b:#3a3cff;--av-p:#c9fff5;--p1:90.0% 12.0%;--p2:92.0% 92.0%;--p3:4.0% 88.0%}
+[data-av="7"]{--av-l:#ffd3f1;--av-a:#c07bff;--av-b:#ff4f9a;--av-p:#f0dcff;--p1:62.9% 103.6%;--p2:-7.4% 65.4%;--p3:40.1% -8.8%}
+[data-av="8"]{--av-l:#c2ffd6;--av-a:#2fe08a;--av-b:#0a9a6a;--av-p:#e2ffec;--p1:37.1% -3.6%;--p2:107.4% 34.6%;--p3:59.9% 108.8%}
+[data-av="9"]{--av-l:#ffe3b5;--av-a:#ff8a6a;--av-b:#ff3f86;--av-p:#ffe6d8;--p1:10.0% 88.0%;--p2:8.0% 8.0%;--p3:96.0% 12.0%}
+[data-av="10"]{--av-l:#bfa0ff;--av-a:#5a3cff;--av-b:#1a1ab0;--av-p:#e0d2ff;--p1:103.6% 37.1%;--p2:65.4% 107.4%;--p3:-8.8% 59.9%}
+[data-av="11"]{--av-l:#f6ff86;--av-a:#8ae83a;--av-b:#1fb86a;--av-p:#fbffc8;--p1:-2.9% 34.4%;--p2:65.4% -7.4%;--p3:105.9% 70.8%}
+[data-av="12"]{--av-l:#ffa3cd;--av-a:#e03cff;--av-b:#6a2cff;--av-p:#ffd2ea;--p1:88.0% 90.0%;--p2:8.0% 92.0%;--p3:12.0% 4.0%}
+
+.ms-body{position:absolute;inset:0;background:transparent;container-type:size}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--stage);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.ms-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* Component CSS: db-dust-delete */
+/* Dust Delete: Delete breaks the message card into ~7,000 grains of its own colours that blow away
+   right to left; Undo pulls every grain back to its exact spot, left to right. Drawn on a canvas. */
+.dust{position:absolute;inset:0;width:100%;height:100%;display:block}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.del,.undo{
+  border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;
+  font:var(--fw-bold) var(--fs-md) var(--font);letter-spacing:-.01em;border-radius:var(--r-pill);
+}
+.del{
+  position:absolute;left:50%;bottom:28px;height:44px;padding:0 22px;
+  background:var(--object);color:var(--text);
+  transform:translateX(-50%);transition:transform .45s cubic-bezier(.3,1.35,.5,1),opacity .2s;
+}
+.del.hide{transform:translate(-50%,80px);opacity:0;pointer-events:none}
+.toast{
+  position:absolute;left:50%;bottom:26px;height:48px;padding:0 6px 0 18px;border-radius:var(--r-pill);
+  background:var(--surface);color:var(--text);display:flex;align-items:center;gap:14px;white-space:nowrap;
+  font:var(--fw-medium) var(--fs-md) var(--font);
+  transform:translate(-50%,90px);transition:transform .5s cubic-bezier(.3,1.35,.5,1);
+}
+.toast.show{transform:translate(-50%,0)}
+.undo{height:36px;padding:0 14px;background:var(--inverse);color:var(--on-inverse);font-size:var(--fs-sm)}
+.del:focus-visible,.undo:focus-visible{outline:2px solid var(--text-2);outline-offset:2px}
+  </style>
+</head>
+<body>
+  <div class="ms-body">
+<canvas class="dust" id="dust" aria-hidden="true"></canvas>
+<p class="sr" id="msg">Maya Chen, 9:41: Can you send the final deck before the call? Thanks!</p>
+<button class="del" id="del">Delete</button>
+<div class="toast" id="toast" role="status"><span id="toastText">Message deleted</span><button class="undo" id="undo">Undo</button></div>
+  </div>
+
+  <script>
+function createMotionRuntime(root) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const token = (name, fallback = "") => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+  let timeScale = 1;
+  const timers = [];
+  const slowListeners = [];
+  const actors = [];
+  let last = performance.now();
+  let raf = 0;
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30) * timeScale;
+    last = now;
+    for (let i = timers.length - 1; i >= 0; i--) {
+      timers[i].t -= dt;
+      if (timers[i].t <= 0) timers.splice(i, 1)[0].fn();
+    }
+    for (let i = 0; i < 4; i++) {
+      for (const a of actors) a.frame(dt / 4);
+    }
+    for (const a of actors) a.render();
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+
+  return {
+    api: {
+      S: (x, k = 400, c = 30) => ({ x, v: 0, t: x, k, c }),
+      tune: (s, k, c) => { s.k = k; s.c = reduced ? 2 * Math.sqrt(k) : c; },
+      step: (s, dt) => {
+        const a = -s.k * (s.x - s.t) - s.c * s.v;
+        s.v += a * dt;
+        s.x += s.v * dt;
+      },
+      clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
+      token,
+      num: (name, fallback) => parseFloat(token(name, String(fallback))),
+      spring: (name, fallback) => token(name, fallback).split(/\s+/).map(Number),
+      after: (t, fn) => { const item = { t, fn }; timers.push(item); return item; },
+      cancel: (item) => { const i = timers.indexOf(item); if (i > -1) timers.splice(i, 1); },
+      setSlow: (v) => { timeScale = v ? 0.25 : 1; slowListeners.forEach(fn => fn(v)); },
+      register: (actor) => actors.push(actor),
+      get timeScale() { return timeScale; },
+      get slow() { return timeScale !== 1; },
+      onSlow: (fn) => slowListeners.push(fn),
+      svg: (inner, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+    },
+    stop: () => cancelAnimationFrame(raf)
+  };
+}
+
+const root = document.querySelector(".ms-body");
+const runtime = createMotionRuntime(root);
+const mount = function(t,e,a,n,l,r){(()=>{let{S:a,tune:n,step:l,clamp:o,token:i,after:s,cancel:d}=e,h=t.getElementById("dust"),c=h.getContext("2d"),u=t.getElementById("del"),f=t.getElementById("toast"),p=t.getElementById("undo"),x=r("(prefers-reduced-motion: reduce)").matches,g=0,m=0,v=1,b=null,y=null;function w(){let t=h.getBoundingClientRect();v=Math.min(2,devicePixelRatio||1),g=t.width,m=t.height,h.width=Math.max(1,Math.round(g*v)),h.height=Math.max(1,Math.round(m*v)),c.setTransform(v,0,0,v,0,0),y=new Uint32Array((b=c.createImageData(h.width,h.height)).data.buffer)}new ResizeObserver(w).observe(h),w();let M=()=>Math.min(312,g-40),k=()=>[(g-M())/2,m/2-52-30];function T(t,e,a,n){let l=M();t.save(),t.globalAlpha=n,t.beginPath(),t.roundRect(e,a,l,104,20),t.fillStyle=i("--surface"),t.fill();let r=t.createLinearGradient(e+18,a+18,e+58,a+58);r.addColorStop(0,i("--blue")),r.addColorStop(1,i("--purple")),t.fillStyle=r,t.beginPath(),t.arc(e+38,a+38,20,0,7),t.fill();let o=i("--font","Inter");t.textAlign="left",t.fillStyle=i("--text"),t.font=`600 15px ${o}`,t.fillText("Maya Chen",e+70,a+34),t.fillStyle=i("--muted"),t.font=`500 13px ${o}`,t.textAlign="right",t.fillText("9:41",e+l-18,a+34),t.textAlign="left",t.fillStyle=i("--text-2"),t.font=`400 14px ${o}`,t.fillText("Can you send the final deck",e+70,a+58),t.fillText("before the call? Thanks!",e+70,a+78),t.restore()}let C=a(1,260,22),A="card",I=null,L=0,D=0,S=null;function B(){if("card"!==A)return;let[e,a]=k(),n=M(),l=t.createElement("canvas");l.width=h.width,l.height=h.height;let r=l.getContext("2d");r.setTransform(v,0,0,v,0,0),T(r,e,a,1);let o=new Uint32Array(r.getImageData(0,0,l.width,l.height).data.buffer),i=[];for(let t=a;t<a+104;t+=2)for(let a=e;a<e+n;a+=2){let e=Math.round(a*v),n=Math.round(t*v);if(e<0||e>=l.width||n<0||n>=l.height)continue;let r=o[n*l.width+e];r>>>24>24&&i.push(a,t,r)}let c=i.length/3,p=()=>new Float32Array(c);I={n:c,hx:p(),hy:p(),px:p(),py:p(),vx:p(),vy:p(),dl:p(),sx:p(),sy:p(),d2:p(),col:new Uint32Array(c),t0:L};for(let t=0;t<c;t++){let l=i[3*t],r=i[3*t+1];I.hx[t]=I.px[t]=l,I.hy[t]=I.py[t]=r,I.col[t]=i[3*t+2],I.dl[t]=x?0:(e+n-l)/n*.56+.16*Math.random()+.0012*Math.abs(r-(a+52)),I.vx[t]=-(50+150*Math.random()),I.vy[t]=-(25+75*Math.random())}A="dust",u.classList.add("hide"),f.classList.add("show"),d(S),S=s(4.6,R)}function E(){if("dust"!==A&&"gone"!==A)return;d(S);let[t]=k(),e=M();for(let a=0;a<I.n;a++)I.sx[a]=o(I.px[a],-30,g+30),I.sy[a]=I.py[a],I.d2[a]=x?0:(I.hx[a]-t)/e*.38+.12*Math.random();I.t1=L,A="back",f.classList.remove("show")}function R(){A="card",I=null,C.x=0,C.v=0,C.t=1,f.classList.remove("show"),u.classList.remove("hide"),P=Math.max(P,L+2.4)}u.addEventListener("click",t=>{t.isTrusted&&(D=L+6),B()}),p.addEventListener("click",t=>{t.isTrusted&&(D=L+6),E()});let U=0,P=2,z=t=>t.animate([{scale:1},{scale:.94},{scale:1}],220);e.register({frame(t){if(L+=t,l(C,t),L<D){P=L+2;return}L<P||("card"===A&&U%3!=1?(z(u),B(),U++,P=L+1.6):("dust"===A||"gone"===A)&&U%3==1?(z(p),E(),U++,P=L+2.6):P=L+.4)},render(){if(!g)return;if("card"===A){c.clearRect(0,0,g,m);let[t,e]=k();T(c,t,e-(1-C.x)*30,o(C.x,0,1));return}y.fill(0);let t=h.width,e=h.height,a=Math.max(1,Math.round(2*v)),n=0;for(let l=0;l<I.n;l++){let r,i,s;if("back"===A){let t=o((L-I.t1-I.d2[l])/.68,0,1),e=1-Math.pow(1-t,3);r=I.sx[l]+(I.hx[l]-I.sx[l])*e,i=I.sy[l]+(I.hy[l]-I.sy[l])*e-18*Math.sin(t*Math.PI)*(7919*l%13/13),s=t>0?Math.min(1,.15+1.6*t):0,t<1&&n++}else{let t=L-I.t0-I.dl[l];t<=0?(r=I.hx[l],i=I.hy[l],s=1,n++):(r=I.hx[l]+I.vx[l]*t+10*Math.sin(4*t+l)*t,i=I.hy[l]+I.vy[l]*t+60*t*t,(s=1-t/(x?.2:1.15))>0&&n++)}if(I.px[l]=r,I.py[l]=i,s<=0)continue;let d=Math.round(r*v),h=Math.round(i*v);if(d<0||h<0||d+a>=t||h+a>=e)continue;let c=I.col[l],u=(0xffffff&c|Math.round((c>>>24)*s)<<24)>>>0;for(let e=0;e<a;e++){let n=(h+e)*t+d;for(let t=0;t<a;t++)y[n+t]=u}}c.putImageData(b,0,0),"dust"!==A||n||(A="gone"),"back"!==A||n||(A="card",I=null,u.classList.remove("hide"))}})})()};
+
+mount(
+  document,
+  runtime.api,
+  (type, listener, options) => window.addEventListener(type, listener, options),
+  () => root.clientWidth,
+  () => root.clientHeight,
+  window.matchMedia.bind(window)
+);
+  </script>
+</body>
+</html>

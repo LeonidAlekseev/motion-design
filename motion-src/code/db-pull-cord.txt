@@ -1,0 +1,383 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>db-pull-cord</title>
+  <style>
+/* Motion Studies design tokens.
+   Single source of truth for color, type, radius and motion.
+   Edit here (or in Claude Design) and every component follows. */
+:root{
+  /* ---------- color ---------- */
+  --stage:#000;                         /* page background */
+  --card:#171717;                       /* component stage card (= white 9% on black) */
+  --surface:#262626;                    /* component .ms-body */
+  --fill-1:rgba(255,255,255,.05);       /* tiles, fields */
+  --fill-2:rgba(255,255,255,.09);       /* chips, badges */
+  --fill-3:rgba(255,255,255,.14);       /* tracks, avatars, bars */
+  --line:rgba(255,255,255,.12);
+  --text:#fff;
+  --text-2:rgba(255,255,255,.78);
+  --muted:#9a9a9a;
+  --muted-2:#828282;
+  --chip-text:#b4b4b4;
+  --white:#fff;
+  --black:#000;
+  --green:#34d17a;
+  --green-text:#3ce085;
+  --orange:#ff9f0a;
+  --orange-text:#ff9f0a;                /* orange used as text: darker in light */
+  --red:#ff5a5f;
+  --yellow:#ffd23f;
+  --blue:#3ec9ff;
+  --purple:#c69bff;
+  --pink:#ff6ad5;
+  --heart:#ff4d6d;                      /* like, favourite */
+  --green-soft:rgba(52,209,122,.14);    /* tinted chip behind green text */
+  --on-green:#04140a;                   /* text and checks on --green, same in both themes */
+  --object:#2c2c2c;                     /* a free-standing grey object with no card under it: island, goo bubbles */
+  --inverse:#fff;                       /* primary pills, thumbs, drops */
+  --on-inverse:#000;                    /* content on top of --inverse */
+  --rim:transparent;          /* no strokes anywhere (Noah, 9 Nov 2026) */ /* 1px inner edge on surfaces */
+  --focus-rim:transparent;
+  --glow:rgba(255,255,255,.16);         /* cursor light on tiles */
+  --sh:0;                               /* drop shadow strength multiplier; 0 = no shadows anywhere (Noah, 9 Nov 2026) */
+  color-scheme:dark;
+
+  /* ---------- type ---------- */
+  --font:Inter,"Helvetica Neue",Helvetica,Arial,sans-serif;
+  --fs-2xs:11px;
+  --fs-xs:12px;
+  --fs-sm:13px;
+  --fs-md:14px;
+  --fs-base:15px;
+  --fs-lg:16px;
+  --fs-xl:17px;
+  --fw-regular:400;
+  --fw-medium:500;
+  --fw-bold:600;
+
+  /* ---------- radius ---------- */
+  --r-card:28px;
+  --r-tile:14px;
+  --r-bar:5px;
+  --r-pill:999px;
+  /* inner radius = outer radius - the padding between them. Usual steps: */
+  --r-xs:6px;                           /* keys, tiny chips */
+  --r-row:12px;                         /* rows, icon buttons, highlights inside a panel */
+  --r-panel:18px;                       /* bars, menus, small panels */
+  --r-sheet:24px;                       /* large panels */
+
+  /* ---------- motion: springs are "stiffness damping" ---------- */
+  /* Shared presets. A new component starts from these and only adds its own token when it truly needs a different feel. */
+  --spring-follow:900 50;      /* something held by the pointer: no overshoot, no lag */
+  --spring-settle:280 22;      /* letting go, landing on a value: one small overshoot */
+  --spring-soft:260 24;        /* large moves: panels, sheets, the whole component shifting */
+  --spring-lead:620 36;        /* stretchy highlight: the edge facing the move */
+  --spring-trail:190 19;       /* stretchy highlight: the edge that lags, this makes the stretch */
+  --spring-pop:520 16;         /* icon or number pop on select */
+  --spring-fade:420 32;        /* opacity and small slides */
+  --stagger:45;                /* ms between items entering one after another */
+  /* Rubber Dock */
+  --dock-lead:640 38;          /* edge of the pill that leads the move */
+  --dock-trail:150 16;         /* edge that lags behind: lower = more stretch */
+  --dock-drag-lead:1100 56;
+  --dock-drag-trail:320 26;
+  --dock-open-w:340 21;        /* dock -> card, width */
+  --dock-open-h:230 21;        /* dock -> card, height */
+  --dock-close:420 30;
+  --dock-pop:520 16;           /* icon pop on select */
+  --dock-expanded-w:340;       /* px */
+
+  /* Goo Menu */
+  --goo-out:230 15;            /* bubbles flying out */
+  --goo-in:520 34;             /* bubbles returning */
+  --goo-release:300 12;        /* snap back after a drag */
+  --goo-toast:260 17;          /* + morphing into the toast pill */
+  --goo-radius:112;            /* px, distance of bubbles from + */
+  --goo-stagger:45;            /* ms between bubbles */
+  --goo-toast-ms:2600;         /* how long the toast stays */
+  --goo-blur:10;               /* goo strength: higher = bubbles fuse from further away */
+
+  /* Morph Island */
+  --island-w:380 24;           /* width morph */
+  --island-h:300 22;           /* height morph, a bit softer so it lands after the width */
+  --island-radius:32;          /* px, max corner radius when tall */
+  --island-cycle-ms:2800;      /* autoplay step until the viewer interacts */
+
+  /* Hold Button */
+  --hold-ms:1200;              /* how long to hold */
+  --hold-release:260 14;       /* fill springing back when let go early */
+  --hold-morph:320 20;         /* pill <-> circle */
+  --hold-done-ms:1700;         /* how long the done state stays */
+
+  /* Jelly Slider */
+  --slider-follow:900 50;      /* thumb following the pointer */
+  --slider-bubble:420 22;      /* value bubble rising out of the thumb */
+  --slider-release:300 14;     /* snap back after over-drag */
+  --slider-blur:8;             /* goo strength between thumb and bubble */
+
+  /* Swipe Deck */
+  --deck-drag:900 50;          /* top card following the pointer */
+  --deck-return:280 16;        /* snapping back when not thrown far enough */
+  --deck-threshold:110;        /* px of drag that counts as a decision */
+
+  /* Springy Input */
+  --input-caret:700 32;        /* caret travel; it stretches with speed */
+  --input-morph:300 20;        /* field <-> success pill */
+
+  /* Pull to Refresh */
+  --pull-threshold:88;         /* px of pull that triggers a refresh */
+  --pull-return:260 18;        /* list springing back */
+  --pull-hold-ms:1300;         /* how long the spinner runs */
+
+  /* Magnetic Tiles */
+  --tile-pull:12;              /* px a tile moves toward the cursor */
+  --tile-tilt:12;              /* deg of 3D tilt */
+  --tile-open:300 24;          /* tile -> card morph */
+
+  /* Glass Lens */
+  --lens-follow:180 17;        /* lens chasing the cursor, a little lazy like a drop of water */
+  --lens-zoom:1.7;             /* magnification at rest */
+  --lens-zoom-press:2.4;       /* magnification while pressed */
+  --lens-size:150;             /* px */
+
+  /* Morph Select */
+  --select-open:360 24;        /* trigger <-> menu */
+  --select-hl:620 34;          /* highlight pill edges (leading edge) */
+  --select-reorder:260 21;     /* rows sliding to their new place */
+
+  /* Parallax Ticket */
+  --ticket-tilt:14;            /* deg */
+  --ticket-depth:12;           /* px of parallax for the front layer */
+  --ticket-flip:170 15;        /* flip spring, a little overshoot */
+
+  /* Wheel Picker */
+  --wheel-snap:240 24;         /* settling on the nearest value */
+  --wheel-decay:5;             /* momentum decay per second: lower = spins longer */
+
+  /* Trends */
+  --trend-menu:330 25;         /* "..." button growing into the menu */
+  --trend-fly:260 20;          /* the three dots flying into the menu icons */
+  --trend-row:300 28;          /* row height: dismiss, undo, show more */
+  --trend-live-ms:2200;        /* how often a post count rolls */
+  --trend-tick-ms:1100;        /* how often the charts get a new point */
+  --trend-expand:280 24;       /* row opening into the big chart */
+  --trend-rank:260 22;         /* rows swapping places when the ranking changes */
+
+  /* Side Nav */
+  --nav-lead:560 34;           /* hover pill: edge moving toward the new item */
+  --nav-trail:220 21;          /* hover pill: edge catching up, this makes it stretch */
+
+  /* Rolling Counter */
+  --count-roll:320 24;         /* each digit column rolling to its value: lower damping = more bounce */
+  --count-width:380 22;        /* columns growing in and folding away, this stretches the pill */
+  --count-press:600 18;        /* button squash, number pop and lean */
+  --count-stagger:45;          /* ms each higher column waits, so a carry ripples left */
+  --count-blur:1;              /* motion blur strength, 0 = off */
+  --count-decay:3.5;           /* fling decay per second: lower = coasts longer */
+  --count-snap:260 24;         /* ruler settling on the nearest tick */
+  --count-gap:14;              /* ruler: px between ticks */
+  --count-fisheye:60;          /* ruler: how much ticks swell near the marker, 0..100 */
+  --count-flip:140;            /* split flap: ms per fold */
+}
+
+/* ---------- light mode ---------- */
+:root([data-theme="light"]){
+  --stage:#fff;
+  --card:#f7f7f6;
+  --surface:#fff;
+  --fill-1:rgba(23,24,26,.04);
+  --fill-2:rgba(23,24,26,.07);
+  --fill-3:rgba(23,24,26,.12);
+  --line:rgba(23,24,26,.16);
+  --text:#17181a;
+  --text-2:#3c3b37;
+  --muted:#6f6e68;
+  --muted-2:#85847e;
+  --chip-text:#5c5b56;
+  --green-text:#15803d;
+  --orange-text:#c2660a;
+  --object:#e6e5e2;
+  --inverse:#0e0f11;
+  --on-inverse:#f4f3f1;
+  --rim:transparent;
+  --focus-rim:transparent;
+  --glow:rgba(23,24,26,.06);
+  --sh:0;
+  color-scheme:light;
+}
+
+/* ---------- both themes at once ----------
+   For a component that shows the dark and the light look side by side (Pull cord:
+   the light floods out of the bulb). Same values as the two blocks above, colour only. */
+.theme-dark{
+  --card:#171717;--surface:#262626;--object:#2c2c2c;
+  --fill-1:rgba(255,255,255,.05);--fill-2:rgba(255,255,255,.09);--fill-3:rgba(255,255,255,.14);
+  --text:#fff;--text-2:rgba(255,255,255,.78);--muted:#9a9a9a;--muted-2:#828282;
+  --inverse:#fff;--on-inverse:#000;color-scheme:dark;
+}
+.theme-light{
+  --card:#f7f7f6;--surface:#fff;--object:#e6e5e2;
+  --fill-1:rgba(23,24,26,.04);--fill-2:rgba(23,24,26,.07);--fill-3:rgba(23,24,26,.12);
+  --text:#17181a;--text-2:#3c3b37;--muted:#6f6e68;--muted-2:#85847e;
+  --inverse:#0e0f11;--on-inverse:#f4f3f1;color-scheme:light;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+
+.ms-body{
+  background:var(--card);color:var(--text);overflow:hidden;
+  font-family:var(--font);-webkit-font-smoothing:antialiased;
+  user-select:none;-webkit-user-select:none;
+}
+.badge{
+  position:absolute;left:14px;top:14px;z-index:3;
+  font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text);
+  background:var(--fill-2);border-radius:var(--r-pill);padding:4px 10px;
+}
+
+/* Avatars and card art: grainy mesh, mixed (Noah, 12 Nov 2026).
+   Three soft spots of colour melt over a main colour, under a fine grain.
+   Each family is turned a different way (--p1..3), so the light spot and the deep spot
+   never sit in the same corner twice and a row of them does not read as one recipe. */
+[data-av]{background:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='140' height='140'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .5 0 0 0 0 .5 0 0 0 0 .5 0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"),radial-gradient(70% 70% at var(--p1),var(--av-l) 0,transparent 70%),radial-gradient(60% 60% at var(--p2),var(--av-p) 0,transparent 70%),radial-gradient(75% 75% at var(--p3),var(--av-b) 0,transparent 72%),var(--av-a)!important;background-blend-mode:overlay,normal,normal,normal,normal!important}
+[data-av="1"]{--av-l:#ff8fd0;--av-a:#ff3fa6;--av-b:#6a35ff;--av-p:#ffd3ec;--p1:12.0% 10.0%;--p2:92.0% 8.0%;--p3:88.0% 96.0%}
+[data-av="2"]{--av-l:#7fe3ff;--av-a:#2b8cff;--av-b:#5a35ff;--av-p:#cdf3ff;--p1:102.9% 65.6%;--p2:34.6% 107.4%;--p3:-5.9% 29.2%}
+[data-av="3"]{--av-l:#d6ff5a;--av-a:#22d39a;--av-b:#0a8a8f;--av-p:#efffb0;--p1:65.6% -2.9%;--p2:107.4% 65.4%;--p3:29.2% 105.9%}
+[data-av="4"]{--av-l:#ffb866;--av-a:#ff4a5e;--av-b:#c31f86;--av-p:#ffe0b8;--p1:34.4% 102.9%;--p2:-7.4% 34.6%;--p3:70.8% -5.9%}
+[data-av="5"]{--av-l:#fff27a;--av-a:#ffa51f;--av-b:#ff4a2e;--av-p:#fff3bf;--p1:-3.6% 62.9%;--p2:34.6% -7.4%;--p3:108.8% 40.1%}
+[data-av="6"]{--av-l:#7dffea;--av-a:#1fa8ff;--av-b:#3a3cff;--av-p:#c9fff5;--p1:90.0% 12.0%;--p2:92.0% 92.0%;--p3:4.0% 88.0%}
+[data-av="7"]{--av-l:#ffd3f1;--av-a:#c07bff;--av-b:#ff4f9a;--av-p:#f0dcff;--p1:62.9% 103.6%;--p2:-7.4% 65.4%;--p3:40.1% -8.8%}
+[data-av="8"]{--av-l:#c2ffd6;--av-a:#2fe08a;--av-b:#0a9a6a;--av-p:#e2ffec;--p1:37.1% -3.6%;--p2:107.4% 34.6%;--p3:59.9% 108.8%}
+[data-av="9"]{--av-l:#ffe3b5;--av-a:#ff8a6a;--av-b:#ff3f86;--av-p:#ffe6d8;--p1:10.0% 88.0%;--p2:8.0% 8.0%;--p3:96.0% 12.0%}
+[data-av="10"]{--av-l:#bfa0ff;--av-a:#5a3cff;--av-b:#1a1ab0;--av-p:#e0d2ff;--p1:103.6% 37.1%;--p2:65.4% 107.4%;--p3:-8.8% 59.9%}
+[data-av="11"]{--av-l:#f6ff86;--av-a:#8ae83a;--av-b:#1fb86a;--av-p:#fbffc8;--p1:-2.9% 34.4%;--p2:65.4% -7.4%;--p3:105.9% 70.8%}
+[data-av="12"]{--av-l:#ffa3cd;--av-a:#e03cff;--av-b:#6a2cff;--av-p:#ffd2ea;--p1:88.0% 90.0%;--p2:8.0% 92.0%;--p3:12.0% 4.0%}
+
+.ms-body{position:absolute;inset:0;background:transparent;container-type:size}
+
+html, body {
+  margin: 0;
+  height: 100%;
+  background: var(--stage);
+  color: var(--text);
+  font-family: var(--font);
+  -webkit-font-smoothing: antialiased;
+}
+.ms-body {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 400px;
+  overflow: hidden;
+  container-type: size;
+}
+
+/* Component CSS: db-pull-cord */
+/* Pull Cord: a lamp on a wire with a cord you can really pull. The cord is a
+   rope with weight, the lamp swings when you tug it, and a pull past the click
+   turns the light on: it floods out of the bulb and the whole card goes light.
+   Read DESIGN.md first. Tokens only: no colours, small font sizes, strokes or shadows by hand. */
+.scene{position:absolute;inset:0;overflow:hidden}
+/* the same room twice, once in each theme; the light one is cut to a circle around the bulb */
+.room{position:absolute;inset:0;background:var(--card);overflow:hidden}
+.room.theme-light{will-change:clip-path}
+
+.lamp{position:absolute;left:50%;top:0;width:0;height:0;transform-origin:0 0;will-change:transform}
+.head{position:absolute;left:0;top:0;will-change:transform}
+.cap{position:absolute;left:-9px;top:-10px;width:18px;height:14px;border-radius:5px 5px 0 0;background:var(--muted-2)}
+.shade{position:absolute;left:-62px;top:0;width:124px;height:66px;border-radius:62px 62px 12px 12px / 58px 58px 12px 12px;background:var(--object)}
+.bulb{position:absolute;left:-19px;top:44px;width:38px;height:38px;border-radius:50%;background:var(--fill-3);will-change:transform}
+/* lit: the system yellow on the bulb in a plain light room. The colour stays on the bulb, never a halo behind it (Noah, 12 Nov 2026) */
+.theme-light .bulb{background:var(--yellow)}
+
+.rope{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.rope path{fill:none;stroke:var(--muted-2);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.bead{position:absolute;left:-8px;top:-3px;width:16px;height:30px;border-radius:var(--r-pill);background:var(--inverse);transform-origin:8px 3px;will-change:transform}
+
+/* the one real control: it sits on the bead and follows it */
+.grab{
+  position:absolute;left:-22px;top:-12px;width:44px;height:52px;border:0;border-radius:var(--r-row);background:transparent;
+  cursor:grab;touch-action:none;will-change:transform;-webkit-tap-highlight-color:transparent;
+}
+.grab.is-held{cursor:grabbing}
+.grab:focus-visible{outline:2px solid var(--muted);outline-offset:0}
+  </style>
+</head>
+<body>
+  <div class="ms-body">
+<div class="scene" id="scene">
+  <div class="room theme-dark" aria-hidden="true"></div>
+  <div class="room theme-light" id="lit" aria-hidden="true"></div>
+  <button class="grab" id="grab" role="switch" aria-checked="false" aria-label="Light"></button>
+</div>
+  </div>
+
+  <script>
+function createMotionRuntime(root) {
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const token = (name, fallback = "") => getComputedStyle(root).getPropertyValue(name).trim() || fallback;
+  let timeScale = 1;
+  const timers = [];
+  const slowListeners = [];
+  const actors = [];
+  let last = performance.now();
+  let raf = 0;
+
+  function tick(now) {
+    const dt = Math.min((now - last) / 1000, 1 / 30) * timeScale;
+    last = now;
+    for (let i = timers.length - 1; i >= 0; i--) {
+      timers[i].t -= dt;
+      if (timers[i].t <= 0) timers.splice(i, 1)[0].fn();
+    }
+    for (let i = 0; i < 4; i++) {
+      for (const a of actors) a.frame(dt / 4);
+    }
+    for (const a of actors) a.render();
+    raf = requestAnimationFrame(tick);
+  }
+  raf = requestAnimationFrame(tick);
+
+  return {
+    api: {
+      S: (x, k = 400, c = 30) => ({ x, v: 0, t: x, k, c }),
+      tune: (s, k, c) => { s.k = k; s.c = reduced ? 2 * Math.sqrt(k) : c; },
+      step: (s, dt) => {
+        const a = -s.k * (s.x - s.t) - s.c * s.v;
+        s.v += a * dt;
+        s.x += s.v * dt;
+      },
+      clamp: (v, min, max) => Math.max(min, Math.min(max, v)),
+      token,
+      num: (name, fallback) => parseFloat(token(name, String(fallback))),
+      spring: (name, fallback) => token(name, fallback).split(/\s+/).map(Number),
+      after: (t, fn) => { const item = { t, fn }; timers.push(item); return item; },
+      cancel: (item) => { const i = timers.indexOf(item); if (i > -1) timers.splice(i, 1); },
+      setSlow: (v) => { timeScale = v ? 0.25 : 1; slowListeners.forEach(fn => fn(v)); },
+      register: (actor) => actors.push(actor),
+      get timeScale() { return timeScale; },
+      get slow() { return timeScale !== 1; },
+      onSlow: (fn) => slowListeners.push(fn),
+      svg: (inner, sw = 1.8) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round">${inner}</svg>`
+    },
+    stop: () => cancelAnimationFrame(raf)
+  };
+}
+
+const root = document.querySelector(".ms-body");
+const runtime = createMotionRuntime(root);
+const mount = function(t,e,o,i,l,a){(()=>{let{S:o,tune:i,step:l,clamp:a,after:r}=e,n=t.getElementById("scene"),s=t.getElementById("lit"),d=t.getElementById("grab"),h=[...t.querySelectorAll(".room")].map(t=>(t.innerHTML='<svg class="rope"><path/></svg><div class="lamp"><div class="head"><i class="bulb"></i><i class="shade"></i><i class="cap"></i></div></div><svg class="rope"><path/></svg><i class="bead"></i>',{lamp:t.querySelector(".lamp"),wire:t.querySelector(".rope path"),head:t.querySelector(".head"),bulb:t.querySelector(".bulb"),path:t.querySelector(".rope + .lamp ~ .rope path"),bead:t.querySelector(".bead")})),p=o(0,46,3),x=o(0,300,13),c=o(0,120,21),u=o(1,420,13);i(p,46,3),i(x,300,13),i(c,120,21),i(u,420,13);let b=o(0,210,22),y=o(0,210,22),m=o(1,300,17);i(m,300,17);let v=!1,g=!0,f=null,w=!1,M=0,F=0,$=0,k=0,E=1,L=0,S=0,I="",T=[],q=()=>{let t=Math.cos(p.x),e=Math.sin(p.x),o=122+x.x+63;return[L/2+34*t-o*e,34*e+o*t]};function A(){if(L=t.body.clientWidth,S=t.body.clientHeight,!T.length){let[t,e]=q();for(let o=0;o<=12;o++)T.push({x:t,y:e+9*o,vx:0,vy:0})}}function C(t=!v){if(t===v)return;v=t,d.setAttribute("aria-checked",v),u.x=v?1.35:.8,x.v+=150;let e=v;r(.14,()=>{e===v&&n.dispatchEvent(new CustomEvent("motion:theme",{bubbles:!0,composed:!0,detail:{light:v}}))})}function B(){if(w||f)return;let t=T[12];w=!0,g=!0,E=-E,b.x=t.x,y.x=t.y,b.v=t.vx,y.v=t.vy;let[e,o]=q();b.t=e+26*E,y.t=o+108+64,r(1.1,()=>{w=!1})}A();let P=e=>{let o=t.body.getBoundingClientRect();return[e.clientX-o.left,e.clientY-o.top]};function R(t){if(!f||t.pointerId!==f.id)return;let e=f.moved<5&&!f.flipped&&"pointerup"===t.type;f=null,d.classList.remove("is-held"),e&&B()}d.addEventListener("pointerdown",t=>{let[e,o]=P(t),i=T[12];f={id:t.pointerId,x:i.x,y:i.y,ox:i.x-e,oy:i.y-o,moved:0,sx:e,sy:o,flipped:!1},w=!1,g=!0,k=$+7;try{d.setPointerCapture(t.pointerId)}catch{}d.classList.add("is-held")}),d.addEventListener("pointermove",t=>{if(!f||t.pointerId!==f.id)return;let[e,o]=P(t);f.x=e+f.ox,f.y=o+f.oy,f.moved=Math.max(f.moved,Math.hypot(e-f.sx,o-f.sy)),k=$+7}),d.addEventListener("pointerup",R),d.addEventListener("pointercancel",R),d.addEventListener("click",t=>{t.detail||(k=$+7,B())}),function t(){!($>=k)||f||w||B(),r(4.2,t)}(),function e(){let o="light"===getComputedStyle(t.documentElement).colorScheme?"light":"dark";o!==I&&(I?C("light"===o):"light"===o&&(v=!0,d.setAttribute("aria-checked","true"),c.x=c.t=1),I=o),r(.4,e)}(),e.register({frame(t){if($+=t,[p,x,c,u,b,y,m].forEach(e=>l(e,t)),t<=0)return;let[e,o]=q(),n=f?[f.x,f.y]:w?[b.x,y.x]:null,s=T[12],d=0,h=0;if(M=0,F=0,n){let t=n[0]-e,i=n[1]-o,l=Math.hypot(t,i)||1,a=Math.max(0,l-108),s=54*(1-Math.exp(-a/70)),p=Math.min(l,108)+s;d=e+t/l*p,h=o+i/l*p,M=s,F=a>0?t/l:0,a>0&&(m.x=m.t=p/108,m.v=0),g&&s>22&&(g=!1,C(),f?f.flipped=!0:r(.12,()=>{w=!1}))}n&&M||(m.t=1);let k=9*Math.max(1,m.x);x.t=.22*M,p.t=a(-F*M/54*.5,-.3,.3);let E=T.map(t=>[t.x,t.y]);for(let e=1;e<=12;e++){let o=T[e],i=Math.exp(-(12===e?1.1:2.4)*t);o.vy+=2600*t,o.vx*=i,o.vy*=i;let l=Math.hypot(o.vx,o.vy);l>2600&&(o.vx*=2600/l,o.vy*=2600/l),o.x+=o.vx*t,o.y+=o.vy*t}for(let t=0;t<8;t++){T[0].x=e,T[0].y=o,n&&(s.x=d,s.y=h);for(let t=0;t<12;t++){let e=T[t],o=T[t+1],i=o.x-e.x,l=o.y-e.y,a=Math.hypot(i,l)||1e-6,r=(a-k)/a*.5,s=+(0!==t),d=t+1===12?.3*!n:1,h=s+d||1;e.x+=i*r*s/h*2,e.y+=l*r*s/h*2,o.x-=i*r*d/h*2,o.y-=l*r*d/h*2}}T[0].x=e,T[0].y=o,n&&(s.x=d,s.y=h);for(let e=1;e<=12;e++)T[e].vx=(T[e].x-E[e][0])/t,T[e].vy=(T[e].y-E[e][1])/t;c.t=+!!v,v?i(c,120,21):i(c,170,27)},render(){let e,o,i;(t.body.clientWidth!==L||t.body.clientHeight!==S)&&A();let l=p.x,a=x.x,r=T[12],n=T[11],b=`M${T[0].x.toFixed(1)} ${T[0].y.toFixed(1)}`;for(let t=1;t<12;t++)b+=`Q${T[t].x.toFixed(1)} ${T[t].y.toFixed(1)} ${((T[t].x+T[t+1].x)/2).toFixed(1)} ${((T[t].y+T[t+1].y)/2).toFixed(1)}`;b+=`L${r.x.toFixed(1)} ${r.y.toFixed(1)}`;let y=Math.atan2(n.x-r.x,r.y-n.y),m=122+a-4,v=`M${(L/2).toFixed(1)} -4L${(L/2-Math.sin(l)*m).toFixed(2)} ${(Math.cos(l)*m).toFixed(2)}`;h.forEach(t=>{t.lamp.style.transform=`rotate(${l.toFixed(4)}rad)`,t.wire.setAttribute("d",v),t.head.style.transform=`translateY(${(122+a).toFixed(2)}px)`,t.bulb.style.transform=`scale(${u.x.toFixed(4)})`,t.path.setAttribute("d",b),t.bead.style.transform=`translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px) rotate(${y.toFixed(4)}rad)`}),d.style.transform=`translate(${r.x.toFixed(2)}px,${r.y.toFixed(2)}px)`;let[g,f]=(e=Math.cos(p.x),o=Math.sin(p.x),i=122+x.x+63,[L/2-i*o,i*e]),w=Math.hypot(Math.max(g,L-g),Math.max(f,S-f))+24,M=Math.max(0,c.x)*w;s.style.visibility=M<4?"hidden":"visible",s.style.clipPath=`circle(${M.toFixed(1)}px at ${g.toFixed(1)}px ${f.toFixed(1)}px)`}})})()};
+
+mount(
+  document,
+  runtime.api,
+  (type, listener, options) => window.addEventListener(type, listener, options),
+  () => root.clientWidth,
+  () => root.clientHeight,
+  window.matchMedia.bind(window)
+);
+  </script>
+</body>
+</html>
