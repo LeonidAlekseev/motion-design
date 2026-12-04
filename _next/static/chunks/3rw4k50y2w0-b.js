@@ -1,0 +1,1 @@
+(globalThis.TURBOPACK||(globalThis.TURBOPACK=[])).push(["object"==typeof document?document.currentScript:void 0,49123,e=>{"use strict";var t=e.i(66485),r=e.i(61688),u=e.i(16636);e.s(["default",0,function(){let e=(0,r.usePathname)()||"";return(0,t.useEffect)(()=>{e&&(0,u.track)("page_not_found",{missing_path:e,referrer:document.referrer||"(direct)"})},[e]),null}])}]);
